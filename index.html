@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stored XSS Demo</title>
+</head>
+<body>
+
+<h2>Blog Post</h2>
+<p>This is a sample blog post for XSS demonstration.</p>
+
+<h3>Leave a Comment</h3>
+
+<form onsubmit="saveComment(); return false;">
+    <input type="text" id="comment" placeholder="Enter comment" required>
+    <button type="submit">Submit</button>
+</form>
+
+<h3>Comments:</h3>
+<div id="comments"></div>
+
+<script>
+function saveComment() {
+    var comment = document.getElementById("comment").value;
+
+    // Get existing comments from localStorage
+    var comments = localStorage.getItem("comments") || "";
+
+    // Store new comment (VULNERABLE PART)
+   comments += "<p>" + comment.replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</p>";
+    localStorage.setItem("comments", comments);
+
+    displayComments();
+}
+
+function displayComments() {
+    document.getElementById("comments").innerHTML =
+        localStorage.getItem("comments");
+}
+
+// Load comments on page load
+displayComments();
+</script>
+
+</body>
+</html>
